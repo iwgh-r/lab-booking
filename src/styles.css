@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/*
+  approvals(사내 신청함) v3 — Lovable conduit-approvals 의 UI 를 옮겨 왔다(출처는 docs/ASSETS.md).
+  conduit 의 체계: 검정 바탕 위 10px 점 격자, 모서리 0, 1px 회색 테두리 카드, 에메랄드 한 색, Inter.
+  여기서 더한 것: 한글은 Pretendard, 결재선(.line)과 붉은 도장(시그니처), 밝은 테마는 conduit 의 light 값.
+
+  토큰은 `@theme static` 에서 한 번 선언한다(기본 = 어두운 테마). 밝은 테마는 맨 아래
+  `:root[data-theme="light"]` 블록이 같은 이름의 값만 바꾼다. 색을 바꿀 때는 두 블록을 함께 고친다.
+  Motion: 시그니처 = 결재선의 도장이 찍히고 레일이 다음 칸까지 차오르는 것. 그 밖엔 conduit 의 fade-up
+          (페이지 머리·숫자 카드가 50ms 간격으로 8px 떠오름), hover/press. reduced-motion 은 맨 아래.
+*/
+
+@theme static {
+  --font-body: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: "Inter", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-body);
+
+  --step--1: clamp(0.8rem, 0.78rem + 0.08vw, 0.85rem);
+  --step-0: clamp(0.94rem, 0.92rem + 0.1vw, 1rem);
+  --step-1: clamp(1.1rem, 1.05rem + 0.2vw, 1.25rem);
+  --step-2: clamp(1.3rem, 1.2rem + 0.4vw, 1.5rem);
+  --step-3: clamp(1.6rem, 1.45rem + 0.6vw, 1.875rem);
+  --step-4: clamp(1.85rem, 1.6rem + 1vw, 2.25rem);
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --leading-body: 1.6;
+  --tracking-body: 0em;
+  --weight-body: 400;
+
+  /* --- 어두운 테마(기본): conduit .dark ---------------------------------------------- */
+  --color-ground: #000000;        /* 앱 바탕 (점 격자가 그 위에) */
+  --color-ground-2: #1f1f1f;      /* muted: hover, 표 머리 칸 */
+  --color-surface: #000000;       /* 카드도 검정, 테두리로 뜬다 */
+  --color-raised: #0d0d0d;        /* 시트·대화상자 */
+  --color-ink: #fafafa;
+  --color-ink-2: #bfbfbf;
+  --color-ink-3: #8c8c8c;
+  --color-line: #242424;
+  --color-line-strong: #484646;   /* conduit --border-hover */
+  --color-accent: #33cc99;        /* 에메랄드: 주 버튼·선택·레일·승인 */
+  --color-accent-2: #2bb586;
+  --color-on-accent: #0a0a0a;
+  --color-field: #0a0a0a;
+  --color-ring: #33cc99;
+  --color-dot: rgb(255 255 255 / 0.05);
+
+  --color-ok: #33cc99;
+  --color-warn: #e9a923;          /* 대기 */
+  --color-danger: #db4f4f;        /* 반려 */
+  --color-info: #3256c7;
+  --color-on-state: #0a0a0a;
+  --color-seal: #e0453c;          /* 인주: 도장의 색. 도장은 승인에도 붉다 */
+
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --spacing-control: 44px;
+  --spacing-control-sm: 36px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root { color-scheme: dark; }
+/* 밝은 테마: conduit :root 값. 에메랄드는 흰 글씨가 읽히도록 한 단계 어둡게 */
+:root[data-theme="light"] {
+  --color-ground: #f8f9fb; --color-ground-2: #eceef2; --color-surface: #ffffff; --color-raised: #ffffff;
+  --color-ink: #1f2633; --color-ink-2: #4a5263; --color-ink-3: #6b7383; --color-line: #dce1e7; --color-line-strong: #a9b3bf;
+  --color-accent: #148a61; --color-accent-2: #0f7552; --color-on-accent: #ffffff; --color-field: #ffffff; --color-ring: #148a61;
+  --color-dot: rgb(0 0 0 / 0.045);
+  --color-ok: #148a61; --color-warn: #a86d07; --color-danger: #c93a3a; --color-seal: #c8322b; --color-on-state: #ffffff;
+  color-scheme: light;
+}
+
+html { -webkit-text-size-adjust: 100%; background: var(--color-ground); }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+:focus-visible { outline: 2px solid color-mix(in oklab, var(--color-ring) 60%, transparent); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); }
+:is(input, textarea) { caret-color: var(--color-accent); }
+code, kbd, pre, samp, .mono { font-family: var(--font-mono); }
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  background: var(--color-field); color: var(--color-ink); border: 1px solid var(--color-line);
+  border-radius: 0; min-height: var(--spacing-control);
+}
+:is(input, select, textarea):hover { border-color: var(--color-line-strong); }
+::placeholder { color: var(--color-ink-3); }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(var(--invert, 1)); opacity: .6; }
+:root[data-theme="light"] { --invert: 0; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* conduit .bg-dot-pattern */
+.bg-dots { background-color: var(--color-ground); background-image: radial-gradient(circle at center, var(--color-dot) 1px, transparent 1px); background-size: 10px 10px; }
+
+/* conduit PageHeader: text-3xl bold tracking-tight + 설명 */
+.page-title { font-family: var(--font-display); font-size: var(--step-3); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-3); }
+.doc-title { font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+
+/* conduit .metric-* */
+.metric { padding: 20px 22px; background: var(--color-surface); border: 1px solid var(--color-line); transition: border-color .2s; }
+.metric:hover { border-color: var(--color-line-strong); }
+.metric-value { font-family: var(--font-display); font-size: clamp(1.9rem, 1.6rem + 1vw, 2.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.metric-label { font-size: 13px; font-weight: 500; color: var(--color-ink-3); }
+
+/* --- surfaces & controls ------------------------------------------------------------- */
+.card { background: var(--color-surface); border: 1px solid var(--color-line); }
+.card-i { transition: border-color .2s, transform .12s; cursor: pointer; }
+.card-i:hover { border-color: var(--color-line-strong); }
+.card-i:active { transform: scale(.995); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .12s, background-color .15s, border-color .15s, color .15s; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-accent { background: var(--color-accent); color: var(--color-on-accent); }
+.btn-accent:hover:not(:disabled) { background: var(--color-accent-2); }
+.btn-line { background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-ink); }
+.btn-line:hover:not(:disabled) { border-color: var(--color-line-strong); background: var(--color-ground-2); }
+.btn-ghost { color: var(--color-ink-2); }
+.btn-ghost:hover:not(:disabled) { color: var(--color-ink); background: var(--color-ground-2); }
+.btn-seal { background: var(--color-danger); color: #fff; }
+.btn-seal:hover:not(:disabled) { background: color-mix(in oklab, var(--color-danger) 88%, black); }
+.btn-seal-line { border: 1px solid color-mix(in oklab, var(--color-danger) 50%, transparent); color: var(--color-danger); }
+.btn-seal-line:hover:not(:disabled) { background: color-mix(in oklab, var(--color-danger) 12%, transparent); }
+.field { display: block; width: 100%; padding: 9px 12px; font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.field:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent); }
+.label { display: block; font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
+.req { color: var(--color-danger); }
+/* conduit .pill-option / .filter-chip */
+.opt { display: inline-flex; align-items: center; min-height: var(--spacing-control-sm); padding: 0 14px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 14px; font-weight: 500; color: var(--color-ink-3); transition: border-color .2s, color .2s, transform .12s; }
+.opt:hover:not(:disabled) { border-color: var(--color-line-strong); color: var(--color-ink); }
+.opt:active:not(:disabled) { transform: scale(.97); }
+.opt[aria-pressed="true"] { border-color: var(--color-ink); color: var(--color-ink); }
+.opt:disabled { opacity: .35; }
+.tab { position: relative; min-height: 40px; padding: 0 2px; font-size: 14px; font-weight: 500; color: var(--color-ink-3); }
+.tab:hover { color: var(--color-ink); }
+.tab[aria-pressed="true"] { color: var(--color-ink); }
+.tab[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--color-accent); }
+/* conduit StatusBadge: 상태색 20% 바탕 + 상태색 글씨 */
+.badge { display: inline-flex; flex-shrink: 0; align-items: center; padding: 2px 8px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.badge[data-s="pending"] { background: color-mix(in oklab, var(--color-warn) 18%, transparent); color: var(--color-warn); }
+.badge[data-s="approved"] { background: color-mix(in oklab, var(--color-ok) 18%, transparent); color: var(--color-ok); }
+.badge[data-s="rejected"] { background: color-mix(in oklab, var(--color-danger) 18%, transparent); color: var(--color-danger); }
+.badge[data-s="withdrawn"] { background: color-mix(in oklab, var(--color-ink-3) 20%, transparent); color: var(--color-ink-3); }
+.kind-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--color-line); padding: 1px 7px; font-size: 12px; font-weight: 500; color: var(--color-ink-2); }
+
+/* conduit animate-fade-up + stagger */
+/* 들어오는 움직임은 위치만 바꾼다(투명에서 시작하지 않는다): 애니메이션이 멈춘 캡처·느린 기기에서도 글이 가려지지 않게 */
+@keyframes fade-up { from { transform: translateY(8px); } to { transform: none; } }
+.fade-up { animation: fade-up .4s ease-out both; }
+.rise { animation: fade-up .28s var(--ease-out-expo) both; }
+
+/* --- 시그니처: 결재선 (.line) -----------------------------------------------------------
+   신청 → 팀장 → 재무 가 결재란 칸으로 한 줄에 놓인다. 칸의 상태는 data-state:
+     done     도장이 찍혔다 · current 지금 기다리는 칸(점선, 숨 쉰다) · next 차례 전 · stopped 반려·회수로 비는 칸
+   칸 사이 레일(.line-rail)은 --fill(0|1) 만큼 에메랄드로 찬다. 방금 찍힌 칸(.is-landing)은 도장이 위에서
+   내려앉고(stamp) 그 다음 레일이 차오른다(rail-fill). */
+.line { display: grid; align-items: start; gap: 0; }
+.line-step { position: relative; display: grid; gap: 6px; justify-items: center; text-align: center; min-width: 0; padding: 0 4px; }
+.line-rail { position: relative; height: 2px; margin-top: 11px; background: var(--color-line); overflow: hidden; }
+.line-rail::after { content: ""; position: absolute; inset: 0; background: var(--color-accent); transform-origin: 0 50%; scale: var(--fill, 0) 1; transition: scale .5s var(--ease-in-out-quart); }
+.line-rail.is-landing::after { animation: rail-fill .55s var(--ease-in-out-quart) .35s both; }
+.line-dot { position: relative; z-index: 1; width: 24px; height: 24px; border: 1px solid var(--color-line-strong); background: var(--color-surface); display: grid; place-items: center; color: var(--color-ink-3); transition: border-color .3s, background-color .3s, color .3s; }
+.line-step[data-state="done"] .line-dot { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+.line-step[data-state="done"][data-decision="rejected"] .line-dot { border-color: var(--color-danger); background: var(--color-danger); color: #fff; }
+.line-step[data-state="current"] .line-dot { border-style: dashed; border-color: var(--color-warn); color: var(--color-warn); animation: breathe 2.4s ease-in-out infinite; }
+.line-step[data-state="stopped"] .line-dot { border-style: dashed; opacity: .6; }
+.line-name { font-size: 13px; font-weight: 600; color: var(--color-ink-2); line-height: 1.2; }
+.line-step[data-state="next"] .line-name, .line-step[data-state="stopped"] .line-name { color: var(--color-ink-3); font-weight: 500; }
+.line-box { position: relative; width: 100%; max-width: 128px; min-height: 60px; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; padding: 6px; overflow: hidden; }
+.line-step[data-state="current"] .line-box { border-style: dashed; border-color: color-mix(in oklab, var(--color-warn) 55%, transparent); background: color-mix(in oklab, var(--color-warn) 7%, transparent); }
+.line-step[data-state="stopped"] .line-box { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in oklab, var(--color-ink) 6%, transparent) 6px 7px); }
+.line-meta { font-size: 11px; line-height: 1.35; color: var(--color-ink-3); }
+.line-meta strong { display: block; font-weight: 600; color: var(--color-ink-2); font-size: 12px; }
+.line-wait { font-size: 12px; font-weight: 600; color: var(--color-warn); }
+.line-empty { font-size: 12px; color: var(--color-ink-3); }
+/* 도장: 이중 테두리 원, 살짝 기운 붉은 글씨. 접수(신청자)는 에메랄드 사각 도장. 화면에서 둥근 것은 도장뿐이다 */
+.seal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--color-seal); box-shadow: inset 0 0 0 2px var(--color-surface), inset 0 0 0 3px var(--color-seal); color: var(--color-seal); font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1; rotate: -11deg; opacity: .95; }
+.seal[data-k="received"] { width: 40px; height: 40px; border-radius: 2px; border-color: var(--color-accent); box-shadow: inset 0 0 0 2px var(--color-surface), inset 0 0 0 3px var(--color-accent); color: var(--color-accent); rotate: -6deg; font-size: 12px; }
+.seal[data-k="withdrawn"] { border-color: var(--color-ink-3); box-shadow: inset 0 0 0 2px var(--color-surface), inset 0 0 0 3px var(--color-ink-3); color: var(--color-ink-3); border-radius: 2px; width: 40px; height: 40px; font-size: 12px; }
+.seal.is-landing { animation: stamp .55s var(--ease-out-expo) both; }
+@keyframes stamp { 0% { scale: 1.9; rotate: -22deg; opacity: 0; } 55% { opacity: .95; } 100% { scale: 1; rotate: -11deg; opacity: .95; } }
+@keyframes rail-fill { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-warn) 30%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+@media (max-width: 420px) { .line-box { min-height: 54px; } .seal { width: 40px; height: 40px; font-size: 12px; } .line-name { font-size: 12px; } }
+
+/* conduit ActivityTimeline: 세로 선 + 원 아이콘 */
+.tl { position: relative; }
+.tl::before { content: ""; position: absolute; left: 15px; top: 4px; bottom: 4px; width: 1px; background: var(--color-line); }
+.tl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); }
+
+/* 회의실 날 격자: 과거 칸 빗금 */
+.slot-past { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in oklab, var(--color-ink) 6%, transparent) 6px 7px); }
+
+a, button, [role="button"], summary { transition: color .18s, background-color .18s, border-color .18s, opacity .18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .rise, .fade-up, .seal.is-landing { animation: none !important; opacity: 1; }
+  .line-rail.is-landing::after { animation: none !important; scale: var(--fill, 0) 1; }
+  .line-step[data-state="current"] .line-dot { animation: none !important; }
+}

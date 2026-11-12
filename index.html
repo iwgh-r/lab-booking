@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>사내 신청함 · 결재선과 회의실</title>
+    <meta name="description" content="휴가·비품·출장 결재선과 회의실 예약" /><meta name="robots" content="noindex" />
+    <meta property="og:title" content="사내 신청함" />
+    <meta property="og:description" content="휴가·비품·출장 결재선과 회의실 예약" />
+    <meta name="theme-color" content="#000000" />
+    <!-- 테마: 기본은 어둡게. 사용자가 고른 값(localStorage "theme")이 있으면 첫 페인트 전에 적용한다. -->
+    <script>try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
+    <!-- Inter(conduit 의 서체, 라틴·숫자) + Pretendard Variable(한글). 문서 번호만 JetBrains Mono. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
