@@ -5,10 +5,12 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public demo = false) { super(message); }
 }
 
+const studentToken = () => { try { return localStorage.getItem("lab.student") ?? ""; } catch { return ""; } };
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, { ...init, headers: { "content-type": "application/json", ...(init.headers ?? {}) } });
+    r = await fetch(path, { ...init, headers: { "content-type": "application/json", ...(studentToken() ? { "x-student-token": studentToken() } : {}), ...(init.headers ?? {}) } });
   } catch {
     throw new ApiError("네트워크에 연결할 수 없어요", 0, true);
   }

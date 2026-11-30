@@ -9,7 +9,7 @@ const run = (cmd, args) => { const p = spawn(cmd, args, { stdio: "inherit" }); p
 run(process.execPath, ["node_modules/vite/bin/vite.js", "--strictPort"]);
 run(process.execPath, ["scripts/db-init.mjs"]).on("exit", code => {
   if (code) console.error(`db-init exited ${code}; starting the API anyway`);
-  run(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "dev", "--ip", "0.0.0.0", "--port", "8787"]);
+  run(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "dev", "--ip", "0.0.0.0", "--port", "8787", ...(process.env.ADMIN_TOKEN ? ["--var", `ADMIN_TOKEN:${process.env.ADMIN_TOKEN}`] : [])]);
 });
 const stop = () => { for (const p of procs) p.kill("SIGTERM"); process.exit(0); };
 process.on("SIGINT", stop);

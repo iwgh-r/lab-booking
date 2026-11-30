@@ -1,1 +1,1 @@
-{ "secrets": ["ADMIN_TOKEN"] }
+{ "data": { "tables": ["booking"] }, "secrets": ["ADMIN_TOKEN"] }

@@ -1,27 +1,52 @@
-# 사내 신청함: 결재선 + 회의실
+# 과학실 사용 예약 앱 — 이어서 작업하기
 
-휴가·비품 구매·출장 신청(종류·항목·결재선은 `content.ts`), 신청함(목록 + 결재선이 보이는 서류, 회수), 결재자 화면(칸 단위 승인·반려 사유·CSV),
-회의실 시간표(30분 칸, 겹침·지난 시간 차단, 예약한 기기에서만 취소). 회사 전용 배포. 디자인 결정은 `DESIGN.md`, 판정은 `design-qa.md`.
+학생은 학번 4자리 + 이름으로 로그인해 과학실 사용을 신청하고, 담당 선생님이 수락·거절하는 웹앱(PWA)입니다.
 
-| 고칠 것 | 파일 |
+- 배포 주소: https://lab-booking.lab-booking-v87y3.workers.dev
+- 상태: 2026-11-13에 신청·계정 기록을 모두 비우고 공개 상태로 둠
+- 선생님 화면: `/admin` (비밀번호는 환경 변수 `ADMIN_TOKEN` — 이 문서에 적지 않음)
+
+## 기술 구성
+- 화면: Vite + React + Tailwind (`src/`)
+- 서버: Cloudflare Worker + Hono (`worker/index.ts`, `lib.ts`, `push.ts`)
+- 데이터: Cloudflare D1 (`schema.sql`), 로컬 개발은 `npm run dev`
+- 푸시 알림: PWA 서비스워커(`public/sw.js`) + 직접 구현한 웹 푸시(`worker/push.ts`)
+
+## 화면
+| 경로 | 내용 |
 |---|---|
-| 회사·부서·신청 종류·항목·결재선(`line`)·서류 머리 한 줄(`docEn`)·회의실·견본 번호 | `src/content.ts` |
-| 신청 종류 아이콘 | `src/components/icons.ts` |
-| 서류 모양(머리, 결재선 `ApprovalLine`, 항목 표, 처리 기록 `Timeline`) | `src/components/Doc.tsx` |
-| 신청 카드 목록 + 서류 나란히/펼침 | `src/components/Inbox.tsx` |
-| 페이지 머리·숫자 카드·빈 상태·테마 버튼 | `src/components/ui.tsx` |
-| 사이드바·위 막대·아래 탭 | `src/components/Shell.tsx` |
-| 토큰(색·서체·결재선 모션, 어두운/밝은 두 벌) | `src/styles.css` |
-| 사용자 이름·부서(플랫폼 신원으로 바꿀 곳) | `src/lib/me.ts` |
-| 미리보기 견본 행(배포 안 됨) | `seed.sql` |
+| `/` | 신청하기: 팀 정보 → 날짜(오늘부터 14일) → 교시(여러 개) → 호실(남은 팀 수 표시) → 공개/비공개 |
+| `/mine` | 신청 현황: 대기·수락·거절 탭, 검색, 내 신청만 보기, 취소, 새 답변 알림 |
+| `/admin` | 선생님: 대기 목록, 달력, 하루/주 시간표, 리스트 표, 수락·거절+메시지, 설정 창 |
 
-| 경로 | 화면 |
-|---|---|
-| `/` | 신청함(홈) — 내 신청, 없으면 견본 |
-| `/new` | 새 신청 서식 |
-| `/mine` | `/` 와 같음(옛 주소) |
-| `/rooms` | 회의실 날 격자 |
-| `/admin#k=<ADMIN_TOKEN>` | 결재함 |
+## 규칙
+- 목요일 6·7·8교시+야자1·2 / 금요일 3·4교시+야자1·2 / 그 외 평일 야자1·2 / 주말은 선생님께 문의 (`src/content.ts`)
+- 호실: 501호, 502호, 기타(직접 입력)
+- 수용 팀 수는 정하지 않으면 제한 없음. 선생님이 날짜·호실·교시별로 정하면 서버가 신청·수락 때 검사
+- 수락된 같은 호실·시간과 겹치면 서버가 막음
+- 비공개 신청은 현황에 호실·시간·상태만 보임. 선생님 메시지는 본인과 선생님만 봄
+- 답변 확인 여부는 서버(`booking.seen_at`)에 저장해 기기를 바꿔도 알림이 다시 뜨지 않음
+- `useMine`은 user 객체가 아닌 학번(sid)에 의존해야 무한 새로고침이 생기지 않음
+- 선생님 설정: 이름 변경, 알림, 기록 내려받기(CSV), 새 학년 시작(「초기화」 입력 후 계정·신청·수용 팀 수·학생 알림 삭제)
 
-API: `POST /api/requests` · `GET /api/requests?codes=` (결재선 `decisions` 포함) · `POST /api/requests/:code/withdraw` · `GET /api/rooms?date=` · `POST /api/rooms/book` · `DELETE /api/rooms/:id` ·
-소유자 `GET /api/admin/requests` · `POST /api/admin/requests/:id` (`{decision, comment, by, step}` — 결재선의 다음 칸에 찍는다) · `GET /api/admin/requests.csv` · `DELETE /api/admin/rooms/:id`.
+## 로컬에서 시작
+```
+npm install
+npm run dev
+```
+`.dev.vars` 에 `ADMIN_TOKEN=원하는값` 을 만들어 두세요(저장소에 올리지 않음).
+
+## 배포 메모 (사용자 Cloudflare 계정)
+- Worker 이름 `lab-booking`, D1 `lab-booking-apac`(아시아), id `f139c22b-e0d0-4a08-a44d-79e2dd6133ff`
+- 순서: `npm run build` → `npx wrangler deploy --dry-run --outdir .cf-out` → `dist/mine`, `dist/admin` 에 `index.html` 복사 → 배포
+- 배포할 때마다 DB·`ADMIN_TOKEN`·정적 파일 연결이 풀릴 수 있어 다시 연결해야 함
+- 스키마를 바꾸면 배포 DB에 직접 `ALTER TABLE` 필요(예: `seen_at`, `decided_by`, `capacity` 표)
+
+## 알려 둔 한계
+- 푸시·문자·카톡 알림은 사이트를 열어 두거나 푸시를 켠 기기에서만 동작
+- 아이패드 Safari는 자동 설치 창이 없어 「공유 → 홈 화면에 추가」 안내만 가능
+- 학번+이름만 알면 그 계정으로 로그인 가능(비밀번호 없음, 사용자가 선택)
+- 실제 기기에서의 앱 설치와 한국 현장 속도는 직접 확인하지 못함
+
+## 디자인
+흰 카드, 옅은 회색, 주황 포인트. 입체 그라데이션 버튼·칩, 겹 그림자 카드, 화면 전환 페이드. 앱 아이콘은 플라스크+달력.
