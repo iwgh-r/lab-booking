@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>과학실 예약 앱 이어하기</title><style>body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.75;word-break:keep-all;color:#222}code,pre{background:#f4f4f4;border-radius:4px}code{padding:1px 4px}pre{padding:10px;overflow:auto}h1{color:#e8590c}</style><body><h1>과학실 사용 예약 앱</h1>
+<p>학생은 학번 4자리 + 이름으로 로그인해 과학실 사용을 신청하고, 담당 선생님이 수락·거절하는 웹앱(PWA)입니다. 누구나 가져가서 고쳐 쓸 수 있어요(MIT).</p>
+<h2>바로 실행해 보기</h2>
+<pre><code>git clone https://github.com/iwgh-r/lab-booking.git
+cd lab-booking
+npm install
+ADMIN_TOKEN=원하는비밀번호 npm run dev
+</code></pre>
+<ul>
+<li>학생 화면: http://localhost:5173</li>
+<li>선생님 화면: http://localhost:5173/admin (위에서 정한 비밀번호 + 선생님 성함)</li>
+<li>데이터는 내 컴퓨터의 임시 DB에 저장돼요(<code>schema.sql</code>이 자동 적용).</li>
+</ul>
+<h2>기술 구성</h2>
+<ul>
+<li>화면: Vite + React + Tailwind (<code>src/</code>)</li>
+<li>서버: Cloudflare Worker + Hono (<code>worker/</code>), 데이터: Cloudflare D1 (<code>schema.sql</code>)</li>
+<li>푸시 알림: 서비스워커(<code>public/sw.js</code>) + 직접 구현한 웹 푸시(<code>worker/push.ts</code>)</li>
+<li>호실·교시 규칙은 <code>src/content.ts</code> 한 곳에서 바꿉니다.</li>
+</ul>
+<h2>화면</h2>
+<ul>
+<li><code>/</code> 신청하기: 팀 정보 → 날짜(오늘부터 14일) → 교시(여러 개) → 호실(남은 팀 수 표시) → 공개/비공개</li>
+<li><code>/mine</code> 신청 현황: 대기·수락·거절 탭, 검색, 내 신청만 보기, 취소, 새 답변 알림</li>
+<li><code>/admin</code> 선생님: 대기 목록, 달력, 시간표, 리스트 표, 수락·거절+메시지, 설정(이름·알림·CSV·새 학년 시작)</li>
+</ul>
+<h2>규칙</h2>
+<ul>
+<li>목요일 6·7·8교시+야자1·2 / 금요일 3·4교시+야자1·2 / 그 외 평일 야자1·2 / 주말은 선생님께 문의</li>
+<li>호실 501호·502호·기타(직접 입력). 수용 팀 수는 정하지 않으면 제한 없음</li>
+<li>수락된 같은 호실·시간과 겹치면 서버가 막음</li>
+<li>비공개 신청은 현황에 호실·시간·상태만 보임. 선생님 메시지는 본인과 선생님만 봄</li>
+<li>답변 확인 여부는 서버(<code>booking.seen_at</code>)에 저장. <code>useMine</code>은 user 객체가 아닌 학번(sid)에 의존해야 무한 새로고침이 없음</li>
+</ul>
+<h2>내 Cloudflare 계정에 배포</h2>
+<ol>
+<li><code>npx wrangler d1 create lab-booking</code> 후 나온 id를 <code>wrangler.jsonc</code>의 <code>database_id</code>에 넣고 <code>database_name</code>을 맞춥니다.</li>
+<li><code>npx wrangler d1 execute lab-booking --remote --file=schema.sql</code></li>
+<li><code>npm run build</code></li>
+<li><code>npx wrangler secret put ADMIN_TOKEN</code> (선생님 비밀번호)</li>
+<li><code>npx wrangler deploy</code></li>
+<li><code>/mine</code>, <code>/admin</code> 새로고침이 되려면 <code>dist/mine/index.html</code>, <code>dist/admin/index.html</code>에 <code>dist/index.html</code>을 복사하거나 SPA 설정을 켜야 합니다.</li>
+<li>스키마를 바꾸면 배포 DB에 <code>ALTER TABLE</code>을 직접 실행해야 합니다.</li>
+</ol>
+<h2>알려진 한계</h2>
+<ul>
+<li>아이패드 Safari는 자동 설치 창이 없어 「공유 → 홈 화면에 추가」 안내만 가능</li>
+<li>학번+이름만 알면 그 계정으로 로그인 가능(비밀번호 없음, 의도된 선택)</li>
+<li>실제 기기 설치와 한국 현장 속도는 직접 확인하지 못함</li>
+</ul></body></html>
