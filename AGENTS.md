@@ -13,7 +13,7 @@
 - 현황 카드를 누르면 「신청 양식」 창이 열린다. 공개 신청은 모두 양식을 볼 수 있고, 비공개는 본인(로그인 계정)과 선생님만 이름·팀을 본다. 선생님 메시지(reply)는 본인과 선생님만 본다(공개 현황 API는 reply를 내보내지 않음).
 - 알림 제목은 항상 「과학실 사용 예약」, 본문은 줄바꿈으로 날짜·호실·시간·팀 순. 현황 검색은 띄어쓰기 무시. 현황 맨 위 「내 신청 내역 보기」 토글로 내 신청만 본다.
 - 앱 설치(PWA): public/manifest.webmanifest·아이콘·sw.js, 우측 상단 「앱으로 설치」 버튼(components/InstallButton). 크롬·엣지·갤럭시는 설치 창, 아이패드(Safari)는 공유→홈 화면에 추가 안내. 설치하면 버튼이 사라진다.
-- 배포: 사용자 Cloudflare 계정, 주소 https://lab-booking.lab-booking-v87y3.workers.dev (Worker lab-booking, D1 lab-booking-apac, 아시아 지역, id f139c22b-e0d0-4a08-a44d-79e2dd6133ff; 재결합 때 이 id 를 쓴다). 재배포: npm run build; npx wrangler deploy --dry-run --outdir .cf-out; cf deploy dist --name lab-booking --spa --worker .cf-out/index.js; 배포할 때마다 연결(DB·ADMIN_TOKEN·ASSETS)이 풀려서 settings PATCH(multipart)로 다시 붙여야 한다. dist/mine·dist/admin 에 index.html 복사 필요.
+- 배포: 사용자 Cloudflare 계정, 주소 https://lab-booking.lab-booking-v87y3.workers.dev (Worker lab-booking, D1 lab-booking-apac, 아시아 지역,). 재배포: npm run build; npx wrangler deploy --dry-run --outdir .cf-out; cf deploy dist --name lab-booking --spa --worker .cf-out/index.js; 배포할 때마다 연결(DB·ADMIN_TOKEN·ASSETS)이 풀려서 settings PATCH(multipart)로 다시 붙여야 한다. dist/mine·dist/admin 에 index.html 복사 필요.
 - 선생님 로그인에 성함 입력(수락·거절한 선생님이 상태 옆 괄호로 표시, 학생도 봄). 수용 팀 수: capacity 표(날짜·호실·시간별, 기본 1팀), 서버가 수락·신청 때 검사, 학생 신청 화면은 호실·시간 밑에 남은 팀 수 표시. 선생님 「리스트로 보기」는 엑셀식 정렬 표(components/AdminList). 신청은 먼저 신청한 순서(created_at)로 정렬. 배포 DB에는 decided_by 열·capacity 표를 직접 추가했다.
 - 선생님 화면 맨 아래 「새 학년 시작」: 엑셀(CSV) 내려받기 + 「초기화」 입력 후 학생 계정·신청·수용 팀 수·학생 알림 연결 삭제(선생님 알림은 유지).
 - 수용 팀 수는 정해 두지 않으면 제한 없음(기본). 학생 신청 순서: 날짜→교시→호실(호실 밑에 남은 팀 수). 선생님 화면 상단 「설정」 창: 이름 변경·알림·기록 내려받기·새 학년 시작.
